@@ -19,3 +19,5 @@ jobs:
           python-version: "3.12"
       - name: Byte-compile sources
         run: python -m compileall -q Main Develop
+      - name: Unit tests
+        run: python -m unittest discover -s Main/tests -t Main -v

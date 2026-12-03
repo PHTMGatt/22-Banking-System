@@ -1,6 +1,9 @@
 # NOTE; Module docstring for transfer handler and balance display
 """ This module handles fund transfers and displays account balances for the user. """
 
+# NOTE; Exact Decimal amount parsing and validation
+from BankingClasses.money import parse_amount
+
 # NOTE; Define function to transfer funds between checking and savings
 def handle_transfer(checking, savings):
     """
@@ -10,46 +13,44 @@ def handle_transfer(checking, savings):
     - checking (Account): The checking account object.
     - savings (Account): The savings account object.
     """
-    # NOTE; Prompt user to choose source account or quit
-    print("Which account would you like to transfer from?")
-    account_choice = input(
-        "Enter 1 to transfer from checking to savings,\n"
-        "enter 2 to transfer from savings to checking,\n"
-        "enter q to quit: "
-    )
-    # NOTE; Exit early if user opts to quit
-    if account_choice == 'q':
-        return
+    # NOTE; Re-prompt in a loop (recursion crashed after ~1000 bad entries)
+    while True:
+        # NOTE; Prompt user to choose source account or quit
+        print("Which account would you like to transfer from?")
+        account_choice = input(
+            "Enter 1 to transfer from checking to savings,\n"
+            "enter 2 to transfer from savings to checking,\n"
+            "enter q to quit: "
+        )
+        # NOTE; Exit early if user opts to quit
+        if account_choice == 'q':
+            return
 
-    try:
         # NOTE; Validate selection is either checking or savings
-        if account_choice in ['1', '2']:
-            try:
-                # NOTE; Prompt for transfer amount and convert to float
-                amount = float(input("How much would you like to transfer? "))
-            except ValueError:
-                # NOTE; Handle non‑numeric input and retry
-                print("Please enter a dollar amount.\n")
-                handle_transfer(checking, savings)
-                return
+        if account_choice not in ['1', '2']:
+            print("Invalid choice. Please enter 1, 2, or q.\n")
+            continue
 
-            # NOTE; Perform withdrawal from source and deposit into destination
+        try:
+            # NOTE; Prompt for transfer amount: exact cents, above zero
+            # NOTE; (a negative amount used to move money backwards and skip the overdraft check)
+            amount = parse_amount(input("How much would you like to transfer? "))
+
+            # NOTE; Withdraw from source first; it raises before anything moves if funds are short
             if account_choice == '1':
                 checking.withdraw(amount)  # NOTE; Withdraw from checking
                 savings.deposit(amount)    # NOTE; Deposit into savings
             else:
                 savings.withdraw(amount)   # NOTE; Withdraw from savings
                 checking.deposit(amount)   # NOTE; Deposit into checking
+        except ValueError as e:
+            # NOTE; Bad amount or overdraft limit reached: show why and retry
+            print(e)
+            continue
 
-            # NOTE; Display updated balances after transfer
-            balances(checking, savings)
-        else:
-            # NOTE; Raise error on invalid menu choice
-            raise ValueError("Invalid choice. Please enter 1, 2, or q.\n")
-    except ValueError as e:
-        # NOTE; Catch invalid choice error, display message, and retry
-        print(e)
-        handle_transfer(checking, savings)
+        # NOTE; Display updated balances after transfer
+        balances(checking, savings)
+        return
 
 # NOTE; Helper function to print both account balances
 def balances(checking, savings):
