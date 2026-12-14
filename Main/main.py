@@ -1,5 +1,5 @@
 # NOTE; Module docstring for the main banking application
-"""This function handles the transfer process for the user."""
+"""Entry point of the banking CLI: login, then the account menu."""
 
 # NOTE; Import account classes and validation utility
 from BankingClasses.checking import CheckingAccount

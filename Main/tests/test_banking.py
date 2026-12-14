@@ -21,9 +21,11 @@ if MAIN_DIR not in sys.path:
 
 from BankingClasses.checking import CheckingAccount  # noqa: E402
 from BankingClasses.savings import SavingsAccount  # noqa: E402
+from BankingClasses.validation import Validation  # noqa: E402
 from BankingFunctions.deposit import handle_deposit  # noqa: E402
 from BankingFunctions.transfer import handle_transfer  # noqa: E402
 from BankingFunctions.withdraw import handle_withdrawal  # noqa: E402
+from main import main  # noqa: E402
 
 # NOTE; Format-valid demo login for the scripted session (not a real account)
 DEMO_EMAIL = "tester@example.com"
@@ -143,6 +145,29 @@ class RetryTests(unittest.TestCase):
     def test_many_bad_menu_choices_do_not_crash(self):
         checking, savings = demo_accounts()
         run_with_input(handle_deposit, ["x"] * 1200 + ["q"], checking, savings)
+
+
+class LoginTests(unittest.TestCase):
+    """The login format checks and the three-attempt limit."""
+
+    def test_password_needs_every_character_type(self):
+        self.assertTrue(Validation.validate_password(DEMO_PASSWORD))
+        for bad in ("Aa1!aaa", "lower#case1", "UPPER#CASE1", "NoDigits#x", "NoSpecial1"):
+            with self.subTest(bad):
+                self.assertFalse(Validation.validate_password(bad))
+
+    def test_email_needs_an_at_sign(self):
+        self.assertTrue(Validation.validate_email(DEMO_EMAIL))
+        self.assertFalse(Validation.validate_email("tester.example.com"))
+
+    def test_third_attempt_can_still_log_in(self):
+        answers = ["bad", "bad", "bad", "bad", DEMO_EMAIL, DEMO_PASSWORD, "q"]
+        self.assertIn("Here are your account balances", run_with_input(main, answers))
+
+    def test_three_bad_logins_end_the_program(self):
+        printed = run_with_input(main, ["bad"] * 6)
+        self.assertIn("Maximum number of attempts reached", printed)
+        self.assertNotIn("balances", printed)
 
 
 class CleanExitTests(unittest.TestCase):
