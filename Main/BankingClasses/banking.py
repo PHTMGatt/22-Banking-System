@@ -5,7 +5,7 @@
 from abc import ABC, abstractmethod
 
 # NOTE; Balances are exact Decimal cents, not floats
-from BankingClasses.money import to_money
+from BankingClasses.money import to_cents
 
 # NOTE; Define the abstract BankAccount class, enforcing deposit/withdraw/get_balance
 class BankAccount(ABC):
@@ -23,7 +23,7 @@ class BankAccount(ABC):
 
     # NOTE; Initialize a new bank account, defaulting balance to 0
     def __init__(self, balance=0):
-        self.balance = to_money(balance)
+        self.balance = to_cents(balance)
 
     @abstractmethod
     # NOTE; Abstract method signature for depositing funds

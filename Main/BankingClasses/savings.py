@@ -5,7 +5,7 @@
 from BankingClasses.banking import BankAccount
 
 # NOTE; Exact Decimal money helpers
-from BankingClasses.money import parse_amount, to_money
+from BankingClasses.money import parse_amount, to_cents
 
 # NOTE; Define SavingsAccount as a subclass of BankAccount
 class SavingsAccount(BankAccount):
@@ -20,7 +20,7 @@ class SavingsAccount(BankAccount):
     # NOTE; Initialize balance and optional overdraft limit (default 100)
     def __init__(self, balance, overdraft_limit=100):
         super().__init__(balance)               # NOTE; Call parent constructor to set balance
-        self.overdraft_limit = to_money(overdraft_limit)  # NOTE; Set overdraft allowance
+        self.overdraft_limit = to_cents(overdraft_limit)  # NOTE; Set overdraft allowance
 
     # NOTE; Method to deposit funds into the savings account
     def deposit(self, amount):

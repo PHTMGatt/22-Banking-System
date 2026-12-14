@@ -36,6 +36,20 @@ def to_money(value):
     return money
 
 
+# NOTE; Opening balances and limits must be real money too (negative is allowed: overdraft)
+def to_cents(value):
+    """
+    Converts an opening balance or limit to an exact Decimal in whole cents.
+
+    Raises:
+        ValueError: If it is not a number, is too large or has fractions of a cent.
+    """
+    money = to_money(value)
+    if abs(money) > MAX_AMOUNT or money != money.quantize(CENT):
+        raise ValueError("Balances and limits must be whole cents.\n")
+    return money
+
+
 # NOTE; Validate an amount for a deposit, withdrawal or transfer
 def parse_amount(value):
     """

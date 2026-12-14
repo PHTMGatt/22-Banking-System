@@ -132,6 +132,16 @@ class AmountValidationTests(unittest.TestCase):
         self.assertEqual(checking.get_balance(), Decimal("-100.00"))
 
 
+class OpeningValueTests(unittest.TestCase):
+    def test_sub_cent_opening_balances_and_limits_are_refused(self):
+        for account in (CheckingAccount, SavingsAccount):
+            for balance, limit in (("0.001", "100"), ("0", "0.007"), ("1e40", "100")):
+                with self.subTest(account=account.__name__, balance=balance, limit=limit):
+                    with self.assertRaises(ValueError):
+                        account(balance, limit)
+            self.assertEqual(account("-5.10", "100.00").get_balance(), Decimal("-5.10"))
+
+
 class RetryTests(unittest.TestCase):
     """Re-prompting must loop, not recurse (old code hit RecursionError)."""
 
