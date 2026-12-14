@@ -44,9 +44,9 @@ def main():
         print("Maximum number of attempts reached. Exiting program.")
         return
 
-    # NOTE; Initialize accounts with default balances
-    checking_account = CheckingAccount(4321.00)
-    savings_account = SavingsAccount(6543.21)
+    # NOTE; Initialize accounts with default balances (strings keep the cents exact)
+    checking_account = CheckingAccount("4321.00")
+    savings_account = SavingsAccount("6543.21")
 
     # NOTE; Display initial balances
     print("\nHere are your account balances:")
@@ -86,4 +86,8 @@ def main():
 
 # NOTE; Execute main function when run as a script
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except (EOFError, KeyboardInterrupt):
+        # NOTE; Ctrl+C, Ctrl+D/Ctrl+Z or piped input running out: exit cleanly, no traceback
+        print("\nGoodbye.")
