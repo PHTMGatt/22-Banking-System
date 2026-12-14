@@ -20,7 +20,7 @@ python3 Main/main.py
 
 On Windows, use `python` instead of `python3`.
 
-Any email with an `@` and any password that meets the printed rules will log in, for example `demo@example.com` and `Demo#Pass1`.
+Any email with an `@` and any password that meets the printed rules will log in, for example `demo@example.com` and `Demo#Pass1`. Never type a real password: it shows on the screen, and nothing needs one.
 
 ## What it does
 
