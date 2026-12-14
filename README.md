@@ -1,65 +1,66 @@
-# Banking System CLI
+# Python Banking System
 
 [![CI](https://github.com/PHTMGatt/22-Banking-System/actions/workflows/ci.yml/badge.svg)](https://github.com/PHTMGatt/22-Banking-System/actions/workflows/ci.yml)
 
+A command-line bank in plain Python: log in, then deposit, withdraw and transfer between checking and savings, with exact cents and an overdraft limit.
+
 ![Banking System CLI menu](docs/screenshot.png)
 
-A command-line banking app in plain Python, built around an object-oriented account design: log in, then deposit, withdraw and transfer between checking and savings.
-
-## What it does
-
-- **Login checks:** the email must contain an `@`, and the password needs 8 or more characters with an uppercase letter, a lowercase letter, a digit and one of `!@#$%^&*`. You get 3 login attempts before the program exits.
-- **Two accounts:** checking and savings both start from fixed demo balances ($4,321.00 and $6,543.21). Nothing is saved between runs and there is no real banking behind it.
-- **Money moves:** deposit to either account, withdraw with a $100 overdraft allowance, and transfer in both directions.
-- **Input handling:** bad menu choices, non-numeric amounts and overdraft errors re-prompt instead of crashing. Balances print as currency (`$4,321.00`).
-
-## Tech stack
-
-Python 3 only. No third-party packages.
+Solo coursework project by Bryen Gatt. It runs in a terminal, so there is no live site. Nothing is saved between runs and there is no real banking behind it.
 
 ## Run it
 
+Needs Python 3 (CI runs 3.12). No packages to install.
+
 ```bash
+git clone https://github.com/PHTMGatt/22-Banking-System.git
+cd 22-Banking-System
 python3 Main/main.py
 ```
 
-`Main/` is the commented version of the app. `Develop/` is an older, less-commented copy of the same app and is not the one to run.
+On Windows, use `python` instead of `python3`.
 
-A session starts like this:
+Any email with an `@` and any password that meets the printed rules will log in, for example `demo@example.com` and `Demo#Pass1`. Never type a real password: it shows on the screen, and nothing needs one.
 
+## What it does
+
+- **Two accounts:** checking starts at $4,321.00 and savings at $6,543.21. Each may go up to $100 below zero, and no further.
+- **Deposit, withdraw, transfer:** a transfer withdraws first, so a refused withdrawal never creates money on the other side.
+- **Exact money:** balances are `Decimal`, not floats, so ten deposits of ten cents make exactly one dollar.
+- **Bad input:** negative, zero, non-numeric and fraction-of-a-cent amounts are refused with a reason, and the program asks again.
+- **Login checks:** the email and password are checked for *format* only, with three attempts. There are no stored users, so this is input validation practice, not authentication.
+
+## Test it
+
+```bash
+python3 -m unittest discover -s Main/tests -t Main -v
 ```
-Here are your account balances:
-Checking: $4,321.00
-Savings:  $6,543.21
 
-What would you like to do?
-Make a deposit? Enter 1
-Make a withdrawal? Enter 2
-Make a transfer? Enter 3
-Check account balances? Enter 4
-Quit? Enter q
-```
+The tests cover exact balances, refused amounts, the overdraft limit, the login rules and attempt limit, and full scripted sessions. GitHub Actions runs them on every pull request.
 
-More terminal screenshots (deposit, withdrawal, transfer, failed logins) are in the `Assets/` folder. There is no automated test suite.
-
-## Structure
+## How it is built
 
 ```
 Main/
-  main.py               entry point: login, menu loop
+  main.py               login and menu loop
   BankingClasses/
     banking.py          abstract BankAccount base class
     checking.py         CheckingAccount
     savings.py          SavingsAccount
-    validation.py       email and password checks
+    money.py            exact amounts and the rules for a valid one
+    validation.py       email and password format checks
   BankingFunctions/
     deposit.py          deposit prompts
     withdraw.py         withdrawal prompts
-    transfer.py         transfers and balance printout
+    transfer.py         transfer prompts and balance printout
+  tests/test_banking.py
+Develop/                an older copy, kept for comparison
 ```
 
-## What I learned / built
+`Develop/` still has the bugs the tests in `Main/` now guard against (float balances, and negative amounts that move money backwards). Run `Main/`.
 
-- Object-oriented design in Python: an abstract base class with two account subclasses that share an interface.
-- Validating user input and handling errors with exceptions so a typo never ends the session.
-- Splitting a small program into classes and handler modules instead of one long script.
+## What I learned
+
+- Giving two account types one interface with an abstract base class.
+- Keeping the money rules in one place (`money.py`), so the prompts and the accounts cannot disagree about what a valid amount is.
+- Why money should not be a float, and how a negative transfer can slip past an overdraft check.
