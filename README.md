@@ -36,7 +36,7 @@ Any email with an `@` and any password that meets the printed rules will log in,
 python3 -m unittest discover -s Main/tests -t Main -v
 ```
 
-The tests cover exact balances, refused amounts, the overdraft limit, the login rules and attempt limit, and full scripted sessions. GitHub Actions runs them on every pull request.
+The tests cover exact balances, refused amounts, the overdraft limit, the login rules and attempt limit, and full scripted sessions. GitHub Actions runs them on every push to `main` and on every pull request into it.
 
 ## How it is built
 
